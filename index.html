@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supertails Dynamic ESOP Modeler</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 2rem;
+        }
+        .metric-box {
+            background-color: #f0fdf4;
+            border: 1px solid #d1fae5;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .input-group {
+            /* Use flex for consistent vertical layout within the group */
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        .input-group label {
+            font-weight: 600;
+            color: #374151;
+            /* Ensure fixed height for labels if they wrap, though unlikely here */
+            min-height: 40px; 
+        }
+        .input-group input {
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            padding: 0.5rem;
+            width: 100%;
+            margin-top: 0.25rem;
+            font-size: 1.125rem;
+            height: 48px; /* Standardize input height */
+        }
+        .input-group p {
+            /* Force minimum height for descriptive text/footnotes to align the row visually */
+            min-height: 40px; 
+            margin-top: 4px;
+        }
+        /* Custom colors for key metrics */
+        #alphaEquityValue {
+            color: #10b981; /* Green for payout */
+        }
+        #companyValuation {
+            color: #3b82f6; /* Blue for valuation */
+        }
+
+        /* Ensure all four items stay on one line (desktop view) */
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Default to stacking on mobile */
+            gap: 24px;
+        }
+        @media (min-width: 768px) {
+            .input-grid {
+                grid-template-columns: repeat(4, 1fr); /* Align all 4 in one line on desktop */
+            }
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Dynamic ESOP Target Modeler</h1>
+            <p class="text-lg text-gray-600">Simulate Alpha wealth creation based on market achievement and valuation multiples.</p>
+        </header>
+
+        <div class="card">
+            
+            <!-- Input Controls -->
+            <h2 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">1. Core Scenario Inputs (Adjustable)</h2>
+
+            <div class="input-grid">
+                
+                <div class="input-group">
+                    <label for="marketSize">Projected India Pet Care Market Size (2030, Crores)</label>
+                    <input type="number" id="marketSize" value="207500" min="10000" step="5000" class="text-red-600 font-bold">
+                    <p class="text-xs text-gray-500">Total Indian Pet Care Market (INR Cr)</p>
+                </div>
+
+                <div class="input-group">
+                    <label for="marketShare">Supertails Market Share Target (2030, %)</label>
+                    <input type="number" id="marketShare" value="20" min="1" max="100" step="1" class="text-red-600 font-bold">
+                    <p class="text-xs text-gray-500">Supertails' expected market penetration (%)</p>
+                </div>
+                
+                <div class="input-group">
+                    <label for="valuationMultiplier">Valuation Multiplier (x Revenue)</label>
+                    <input type="number" id="valuationMultiplier" value="10" min="1" step="0.5" class="text-red-600 font-bold">
+                    <p class="text-xs text-gray-500">Industry standard: 3X (Feasible) - 10X (Aspirational)</p>
+                </div>
+
+                <div class="input-group">
+                    <label for="alphaEquity">Alpha Equity Ownership (%)</label>
+                    <input type="number" id="alphaEquity" value="0.3" min="0.01" max="5" step="0.05" class="text-red-600 font-bold">
+                    <p class="text-xs text-gray-500">Industry standard for individual CXO: 0.1% - 1.0%</p>
+                </div>
+            </div>
+
+            <!-- Calculation Flow -->
+            <h2 class="text-xl font-semibold text-gray-700 mt-12 mb-4 border-b pb-2">2. Calculated Outcomes (The Payout)</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <div class="metric-box bg-yellow-50 border-yellow-200">
+                    <p class="text-sm font-semibold uppercase text-gray-600">Calculated Supertails Revenue (2030)</p>
+                    <p id="impliedRevenue" class="text-3xl font-extrabold text-yellow-700 mt-1">₹41,500 Crore</p>
+                    <p class="text-xs text-gray-500 mt-1">Market Size x Market Share</p>
+                </div>
+                
+                <div class="metric-box bg-blue-50 border-blue-200">
+                    <p class="text-sm font-semibold uppercase text-gray-600">Company Valuation at IPO</p>
+                    <p id="companyValuation" class="text-4xl font-extrabold mt-2">₹41,500 Crore</p>
+                    <p class="text-xs text-gray-500 mt-1">Revenue x Multiplier</p>
+                </div>
+
+                <div class="metric-box bg-green-50 border-green-200">
+                    <p class="text-sm font-semibold uppercase text-gray-600">Alpha ESOP Stake Monetary Value</p>
+                    <p id="alphaEquityValue" class="text-4xl font-extrabold mt-2">₹124.50 Crore</p>
+                    <p class="text-xs text-gray-500 mt-1">Valuation x Alpha Equity %</p>
+                </div>
+
+            </div>
+
+            <!-- Dynamic Commentary on the Result -->
+            <div id="resultCommentary" class="mt-8 p-4 rounded-lg text-sm font-medium">
+                <!-- Dynamic Comment based on output -->
+            </div>
+            
+            <p class="mt-8 text-sm text-gray-500 border-t pt-4">Calculation Note: The tool uses your inputs (Market Size x Market Share = Revenue) and (Revenue x Multiplier = Valuation). The Alpha Payout is then calculated as (Valuation x Alpha Equity %).</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const marketSizeInput = document.getElementById('marketSize');
+            const marketShareInput = document.getElementById('marketShare');
+            const valuationMultiplierInput = document.getElementById('valuationMultiplier');
+            const alphaEquityInput = document.getElementById('alphaEquity');
+            
+            const impliedRevenueOutput = document.getElementById('impliedRevenue');
+            const companyValuationOutput = document.getElementById('companyValuation');
+            const alphaEquityValueOutput = document.getElementById('alphaEquityValue');
+            const resultCommentary = document.getElementById('resultCommentary');
+
+            // Function to format numbers with commas and currency (in Crores)
+            function formatCurrencyCr(value) {
+                if (typeof value !== 'number' || isNaN(value)) return 'N/A';
+                // Ensure value is rounded before formatting to avoid floating point issues in UI
+                // Round to two decimal places for precision before formatting
+                value = Math.round(value * 100) / 100; 
+
+                if (value >= 100) {
+                    // Format large numbers with thousands separator (e.g., 200,000 Crore)
+                    return '₹' + value.toLocaleString('en-IN', { maximumFractionDigits: 0 }) + ' Crore';
+                } else {
+                    // Format smaller numbers with two decimal places (e.g., 15.00 Crore)
+                    return '₹' + value.toFixed(2) + ' Crore';
+                }
+            }
+
+            function calculateScenario() {
+                const marketSizeCr = parseFloat(marketSizeInput.value) || 0;
+                const marketSharePct = parseFloat(marketShareInput.value) || 0;
+                const valuationMultiplier = parseFloat(valuationMultiplierInput.value) || 1;
+                const alphaEquityPct = parseFloat(alphaEquityInput.value) || 0;
+
+                // 1. Calculate Implied Supertails Revenue (in Crores)
+                const marketShareDecimal = marketSharePct / 100;
+                const impliedRevenueCr = marketSizeCr * marketShareDecimal;
+                impliedRevenueOutput.textContent = formatCurrencyCr(impliedRevenueCr);
+
+                // 2. Calculate Company Valuation (in Crores)
+                const companyValuationCr = impliedRevenueCr * valuationMultiplier;
+                companyValuationOutput.textContent = formatCurrencyCr(companyValuationCr);
+                
+                // 3. Calculate Alpha ESOP Stake Monetary Value (in Crores)
+                const alphaEquityDecimal = alphaEquityPct / 100;
+                const alphaEquityValueCr = companyValuationCr * alphaEquityDecimal;
+                alphaEquityValueOutput.textContent = formatCurrencyCr(alphaEquityValueCr);
+
+                // 4. Provide Dynamic Commentary
+                resultCommentary.className = "mt-8 p-4 rounded-lg text-sm font-medium";
+
+                // Anchor target for comparison: ₹15 Crore
+                const ANCHOR_TARGET = 15;
+
+                if (alphaEquityValueCr >= ANCHOR_TARGET) {
+                    resultCommentary.innerHTML = `<span class="text-green-800 font-bold">EXCELLENT ALIGNMENT:</span> The calculated Alpha ESOP value of ${formatCurrencyCr(alphaEquityValueCr)} significantly exceeds or meets the target of ${formatCurrencyCr(ANCHOR_TARGET)}. This scenario confirms a highly successful outcome for both the company (valuation justified by market share) and the executive.`;
+                    resultCommentary.classList.add('bg-green-100', 'text-green-800', 'border-green-300');
+                    resultCommentary.classList.remove('bg-yellow-100', 'text-yellow-800', 'bg-red-100', 'text-red-800');
+                } else if (alphaEquityValueCr > (ANCHOR_TARGET * 0.75) && alphaEquityValueCr < ANCHOR_TARGET) {
+                    resultCommentary.innerHTML = `<span class="text-yellow-800 font-bold">ASPIRATIONAL:</span> The calculated value of ${formatCurrencyCr(alphaEquityValueCr)} is close to the ₹15 Cr target. This scenario is achievable but shows that either the Market Share, Valuation Multiplier, or Equity Grant needs a moderate increase to hit the precise ESOP goal.`;
+                    resultCommentary.classList.add('bg-yellow-100', 'text-yellow-800', 'border-yellow-300');
+                    resultCommentary.classList.remove('bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+                } else {
+                    resultCommentary.innerHTML = `<span class="text-red-800 font-bold">CHALLENGING SCENARIO:</span> The calculated value of ${formatCurrencyCr(alphaEquityValueCr)} is well below the ₹15 Cr target. This scenario suggests the current Market Share, Multiplier, or Equity grant is insufficient to deliver competitive wealth creation, posing a risk to attracting/retaining top talent.`;
+                    resultCommentary.classList.add('bg-red-100', 'text-red-800', 'border-red-300');
+                    resultCommentary.classList.remove('bg-green-100', 'text-green-800', 'bg-yellow-100', 'text-yellow-800');
+                }
+            }
+
+            // Event Listeners
+            marketSizeInput.addEventListener('input', calculateScenario);
+            marketShareInput.addEventListener('input', calculateScenario);
+            valuationMultiplierInput.addEventListener('input', calculateScenario);
+            alphaEquityInput.addEventListener('input', calculateScenario);
+
+            // Initial calculation on load
+            calculateScenario();
+        });
+    </script>
+</body>
+</html>
